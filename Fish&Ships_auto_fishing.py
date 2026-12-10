@@ -36,31 +36,40 @@ from pynput import keyboard
 LANGUAGE = "auto"
 
 # Color range of the "!!" mark (OpenCV HSV: H 0-180, S 0-255, V 0-255)
-# 感叹号的颜色范围 / 「!!」マークの色の範囲
-YELLOW_LOWER = (15, 100, 180)
+# The "!!" is very bright (V about 250); the yellow fishing rod, sparkles and coin icons are darker,
+# so V must be at least 230
+# 感叹号的颜色范围。!! 非常亮（V 约 250），黄色鱼竿、光效、金币图标比它暗，所以亮度 V 至少要 230
+# 「!!」マークの色の範囲。!! はとても明るい（V 約 250）ので、黄色い釣り竿・エフェクト・コインのアイコンと区別するため V は 230 以上
+YELLOW_LOWER = (15, 100, 230)
 YELLOW_UPPER = (35, 255, 255)
 
 # Where to look for "!!" when no custom area is set (fractions of the main screen: left, top, right, bottom)
 # 没有手动框选时，在屏幕的哪个范围里找 !!（占主屏幕的比例：左、上、右、下）
 # 手動で範囲を選んでいないとき、画面のどの範囲で !! を探すか（メイン画面に対する割合：左、上、右、下）
-SEARCH_AREA = (0.10, 0.05, 0.90, 0.95)
+# (the bottom 15% is skipped: the coins / level numbers are there)
+# （底部 15% 不找：金币、等级数字在那里）/（下 15% は探さない：コインやレベルの数字があるため）
+SEARCH_AREA = (0.10, 0.05, 0.90, 0.85)
 
 # Shape of one "!" bar: minimum pixels, minimum height/width ratio, minimum solidness
 # 一根 "!" 竖条的形状：最少像素数、最小高宽比、最小实心程度
 # 「!」1 本の形：最小ピクセル数、最小の縦横比、最小の塗りつぶし率
-MIN_BAR_PIXELS = 60
+MIN_BAR_PIXELS = 40
 BAR_MIN_ASPECT = 2.0
 BAR_MIN_FILL = 0.45
 
-# How many bars must appear to count as a bite ("!!" = 2). Try 1 if it doesn't react
-# 出现几根竖条才算上钩（"!!" = 2）。没反应时可以试试改成 1
-# 何本の棒が出たらヒットとするか（「!!」= 2）。反応しないときは 1 を試してください
+# 2 = need a real "!!": two bars of the same height, side by side, with the "!" dot below
+#     (the yellow fishing rod, sparkles and digits like "1" don't look like this)
+# 1 = one "!" (bar + dot) is enough. Try 1 only if "!!" appears but nothing happens
+# 2 = 必须是真正的 "!!"：两根一样高、并排、下面有点的竖条（黄色鱼竿、光效、数字 "1" 都不是这个形状）
+# 1 = 只要一个 "!"（竖条 + 点）就算。只有 !! 出现了却没反应时才改成 1
+# 2 = 本物の「!!」が必要：同じ高さの棒 2 本が並び、下に「!」の点があること（黄色い釣り竿・エフェクト・数字の「1」はこの形ではない）
+# 1 = 「!」1 つ（棒 + 点）で OK。!! が出ても反応しないときだけ 1 に
 MIN_BARS = 2
 
 # How many checks in a row must see "!!" (prevents false triggers)
 # 连续几次检测到才算上钩（防误判）
 # 何回連続で検出したら「かかった」とするか（誤検出防止）
-CONFIRM_FRAMES = 2
+CONFIRM_FRAMES = 3
 
 # Seconds to wait after casting before detection starts
 # 甩钩后等几秒再开始检测 / キャスト後、検出を始めるまでの秒数
@@ -90,9 +99,13 @@ NO_BITE_STOP_COUNT = 2
 # 识别「背包满了！」提示（英文 / 中文 / 日文都可以），一出现就立即暂停
 # 「バッグがいっぱい！」の表示（英語 / 中国語 / 日本語）を検出して、すぐに一時停止
 BAG_FULL_CHECK = True
-BAG_FULL_MATCH = 0.56      # how similar the text must be (0-1); raise it if it pauses by mistake
+BAG_FULL_MATCH = 0.575     # how similar the text must be (0-1); raise it if it pauses by mistake
                            # 相似度门槛（0~1），误判时调高 / 一致度のしきい値（0〜1）、誤検出するときは上げる
 BAG_FULL_INTERVAL = 0.5    # check every N seconds / 每隔几秒检查一次 / 何秒ごとにチェックするか
+BAG_FULL_MAX_MOVE = 0.3    # the message must stay still (moves less than 0.3 x text height between checks);
+                           # floating texts (e.g. caught-fish info) move, so they are ignored
+                           # 提示必须停在原地（两次检查之间移动不超过文字高度的 0.3 倍）；会飘动的文字（比如钓到鱼的信息）会被忽略
+                           # 表示は止まっている必要があります（チェック間の移動が文字の高さの 0.3 倍以内）。浮かんで動く文字（釣った魚の情報など）は無視されます
 
 # Show a message box on top of all windows when the bag is full
 # 背包满了时弹出置顶提示框 / バッグ満杯のとき最前面にメッセージボックスを表示
@@ -159,14 +172,15 @@ MESSAGES = {
         "waiting_focus": "等待切到 VRChat……（用 Alt+Tab 或任务栏切过去后开始）",
         "cast": "甩钩",
         "waiting_bite": "等待 !! 出现……",
-        "debug_line": "  新出现的黄色像素 {px:6d}，黄色竖条 {bars}/{need}   ",
-        "bite": "上钩！（检测到 {bars} 根黄色竖条）收竿",
+        "debug_line": "  新出现的黄色像素 {px:6d}，检测到的 ! {bars}/{need}   ",
+        "bite": "上钩！（检测到 !!）收竿",
         "stored": "已收进背包",
         "caught": "累计 {count} 条",
         "timeout": "太久没上钩（连续第 {count} 次），收竿重甩",
         "bag_full_1": "连续 {count} 次（约 {minutes} 分钟）都没等到 !! → 已自动暂停",
         "bag_full_2": "背包可能已经满了：请去把鱼卖掉。卖完后拿好鱼竿，确认处于收竿等待甩钩的状态，再按 F9 继续",
         "bag_full_seen": "检测到「背包满了！」提示 → 已自动暂停",
+        "bag_check_debug": "背包提示检查：甩钩前相似度 {before}，甩钩后最高 {peak}（达到 {need} 才算）",
         "bag_full_seen_2": "背包满了：请去把鱼卖掉。卖完后拿好鱼竿，确认处于收竿等待甩钩的状态，再按 F9 继续",
         "popup_body_seen": "检测到「背包满了！」提示，已自动暂停。\n\n背包满了，请去把鱼卖掉。\n卖完后拿好鱼竿，确认处于收竿等待甩钩的状态，再按 F9 继续。",
         "popup_title": "VRChat 自动钓鱼",
@@ -208,14 +222,15 @@ MESSAGES = {
         "waiting_focus": "Waiting for VRChat... (switch to it with Alt+Tab or the taskbar to start)",
         "cast": "Cast",
         "waiting_bite": "Waiting for !!...",
-        "debug_line": "  new yellow pixels {px:6d}, yellow bars {bars}/{need}   ",
-        "bite": "Bite! ({bars} yellow bars found) Reeling in",
+        "debug_line": "  new yellow pixels {px:6d}, ! found {bars}/{need}   ",
+        "bite": "Bite! (!! found) Reeling in",
         "stored": "Stored in bag",
         "caught": "Total: {count} fish",
         "timeout": "No bite for too long ({count} in a row). Reeling in and casting again",
         "bag_full_1": "No !! {count} times in a row (about {minutes} min) -> paused automatically",
         "bag_full_2": "Your bag may be full: please go sell your fish. Then, with the rod in your hand, reeled in and ready to cast, press F9 to continue",
         "bag_full_seen": "Found the \"Bag full!\" message -> paused automatically",
+        "bag_check_debug": "Bag-full check: similarity before cast {before}, highest after cast {peak} (needs {need})",
         "bag_full_seen_2": "Your bag is full: please go sell your fish. Then, with the rod in your hand, reeled in and ready to cast, press F9 to continue",
         "popup_body_seen": "Found the \"Bag full!\" message, so the script paused automatically.\n\nYour bag is full. Please go sell your fish.\nThen, with the rod in your hand, reeled in and ready to cast, press F9 to continue.",
         "popup_title": "VRChat Auto Fishing",
@@ -254,14 +269,15 @@ MESSAGES = {
         "waiting_focus": "VRChat への切り替えを待っています……（Alt+Tab かタスクバーで切り替えると開始します）",
         "cast": "キャスト",
         "waiting_bite": "!! を待っています……",
-        "debug_line": "  新しく出た黄色ピクセル {px:6d}、黄色い棒 {bars}/{need}   ",
-        "bite": "ヒット！（黄色い棒を {bars} 本検出）釣り上げます",
+        "debug_line": "  新しく出た黄色ピクセル {px:6d}、検出した ! {bars}/{need}   ",
+        "bite": "ヒット！（!! を検出）釣り上げます",
         "stored": "バッグにしまいました",
         "caught": "合計 {count} 匹",
         "timeout": "しばらく釣れないので（{count} 回連続）、竿を上げて投げ直します",
         "bag_full_1": "{count} 回連続（約 {minutes} 分）で !! が出ませんでした → 自動で一時停止しました",
         "bag_full_2": "バッグがいっぱいかもしれません：魚を売ってきてください。売ったあと、釣り竿を手に持った・竿を上げたキャスト待ちの状態で F9 を押すと再開します",
         "bag_full_seen": "「バッグがいっぱい！」の表示を検出しました → 自動で一時停止しました",
+        "bag_check_debug": "バッグ満杯チェック：キャスト前の一致度 {before}、キャスト後の最高 {peak}（{need} 以上で判定）",
         "bag_full_seen_2": "バッグがいっぱいです：魚を売ってきてください。売ったあと、釣り竿を手に持った・竿を上げたキャスト待ちの状態で F9 を押すと再開します",
         "popup_body_seen": "「バッグがいっぱい！」の表示を検出したので、自動で一時停止しました。\n\nバッグがいっぱいです。魚を売ってきてください。\n売ったあと、釣り竿を手に持った・竿を上げたキャスト待ちの状態で F9 を押すと再開します。",
         "popup_title": "VRChat 自動釣り",
@@ -503,25 +519,60 @@ def grow(mask):
     return cv2.dilate(mask, _GROW_KERNEL)
 
 
+def _bang_marks(new_mask):
+    """
+    Find "!" marks in the mask of NEW yellow pixels.
+    A "!" = a tall, narrow, solid bar with a small solid dot just below it.
+    A real "!!" = two such bars with the same height, tops aligned, side by side.
+    Returns how many "!" form a valid "!!" (2), a single "!" (1), or nothing (0).
+    """
+    n, _, st, _ = cv2.connectedComponentsWithStats(new_mask, connectivity=8)
+    comps = [tuple(int(v) for v in st[i]) for i in range(1, n)]
+    bars = [c for c in comps
+            if c[4] >= MIN_BAR_PIXELS and c[3] >= c[2] * BAR_MIN_ASPECT and c[4] >= c[2] * c[3] * BAR_MIN_FILL]
+
+    def has_dot(bar):
+        x, y, w, h, _a = bar
+        for c in comps:
+            if c == bar:
+                continue
+            dx, dy, dw, dh, da = c
+            if not (y + h - 1 <= dy <= y + h + 0.35 * h):          # just below the bar
+                continue
+            if not (0.4 * w <= dw <= 1.6 * w and dh <= 0.45 * h):  # dot-sized
+                continue
+            if dx + dw < x - 0.3 * w or dx > x + w + 0.3 * w:      # under the bar
+                continue
+            if da < dw * dh * 0.45:                                 # solid
+                continue
+            return True
+        return False
+
+    if MIN_BARS <= 1:
+        return 1 if any(has_dot(b) for b in bars) else 0
+    for i in range(len(bars)):
+        for j in range(i + 1, len(bars)):
+            a_, b_ = bars[i], bars[j]
+            if min(a_[3], b_[3]) < 0.75 * max(a_[3], b_[3]):        # same height
+                continue
+            if abs(a_[1] - b_[1]) > 0.25 * max(a_[3], b_[3]):        # tops aligned
+                continue
+            wavg = (a_[2] + b_[2]) / 2
+            dist = abs((a_[0] + a_[2] / 2) - (b_[0] + b_[2] / 2))
+            if not (0.9 * wavg <= dist <= 3.5 * wavg):               # side by side, close together
+                continue
+            if has_dot(a_) or has_dot(b_):
+                return 2
+    return 0
+
+
 def find_new_bars(mask_now, base_grown):
     """
-    Look only at yellow that was NOT there right after casting,
-    and count blobs shaped like one "!" bar (tall, narrow, solid).
-    Returns (number of bars, number of new yellow pixels).
+    Look only at yellow that was NOT there right after casting, and look for a real "!!".
+    Returns (number of "!" found: 2 = "!!", number of new yellow pixels).
     """
     new = cv2.bitwise_and(mask_now, cv2.bitwise_not(base_grown))
-    n, _, stats, _ = cv2.connectedComponentsWithStats(new, connectivity=8)
-    bars = 0
-    for i in range(1, n):
-        x, y, w, h, area = stats[i]
-        if area < MIN_BAR_PIXELS:
-            continue
-        if h < w * BAR_MIN_ASPECT:
-            continue
-        if area < w * h * BAR_MIN_FILL:
-            continue
-        bars += 1
-    return bars, int(cv2.countNonZero(new))
+    return _bang_marks(new), int(cv2.countNonZero(new))
 
 
 def auto_region(sct):
@@ -573,13 +624,21 @@ def _text_line_boxes(mask):
     return boxes
 
 
-def _line_score(mask, box, tmpl):
+def _line_score(mask, box, tmpl, nseg=3):
+    """
+    Compare one text line with a template.
+    1) find the best position/size for the whole line
+    2) at that position, every one of `nseg` parts must ALSO match on its own
+       (texts in the same game font, e.g. "Rare Huge ... Fish 9.3 kg", look similar as a whole
+        but differ in at least one part)
+    Returns (score, (center_x, center_y, height)) in mask coordinates.
+    """
     x, y, w, h = box
     m = int(h * 0.6) + 4
     x0, y0 = max(0, x - m), max(0, y - m)
     roi = cv2.GaussianBlur(mask[y0:y + h + m, x0:x + w + m], (3, 3), 0)
     base = w / tmpl.shape[1]
-    best = 0.0
+    best = (0.0, None, None)
     for f in (0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15):
         tw = max(8, int(tmpl.shape[1] * base * f))
         th = max(4, int(tmpl.shape[0] * base * f))
@@ -587,14 +646,35 @@ def _line_score(mask, box, tmpl):
             continue
         tt = cv2.GaussianBlur(cv2.resize(tmpl, (tw, th), interpolation=cv2.INTER_AREA), (3, 3), 0)
         r = np.nan_to_num(cv2.matchTemplate(roi, tt, cv2.TM_CCOEFF_NORMED))
-        best = max(best, float(r.max()))
-    return best
+        _, mv, _, ml = cv2.minMaxLoc(r)
+        if mv > best[0]:
+            best = (float(mv), tt, ml)
+    overall, tt, ml = best
+    if tt is None:
+        return 0.0, None
+    th, tw = tt.shape
+    score = overall
+    for i in range(nseg):
+        a_, b_ = int(tw * i / nseg), int(tw * (i + 1) / nseg)
+        seg = tt[:, a_:b_]
+        sh = max(1, int(tw * 0.04))
+        xa, xb = max(0, ml[0] + a_ - sh), min(roi.shape[1], ml[0] + b_ + sh)
+        ya, yb = max(0, ml[1] - 2), min(roi.shape[0], ml[1] + th + 2)
+        area = roi[ya:yb, xa:xb]
+        if area.shape[0] < seg.shape[0] or area.shape[1] < seg.shape[1]:
+            return 0.0, None
+        score = min(score, float(np.nan_to_num(cv2.matchTemplate(area, seg, cv2.TM_CCOEFF_NORMED)).max()))
+    where = (x0 + ml[0] + tw / 2, y0 + ml[1] + th / 2, th)
+    return score, where
 
 
 def bag_full_score(img):
-    """0..1, how much something on screen looks like the "Bag full!" message (any of the 3 languages)."""
+    """
+    How much something on screen looks like the "Bag full!" message (any of the 3 languages).
+    Returns (score 0..1, (center_x, center_y, height) of the best match or None).
+    """
     mask = white_text_mask(img)
-    best = 0.0
+    best, where = 0.0, None
     for box in _text_line_boxes(mask):
         x, y, w, h = box
         ys, xs = np.nonzero(mask[y:y + h, x:x + w])
@@ -606,29 +686,63 @@ def bag_full_score(img):
                 continue
             if not (t_fill * 0.4 <= fill <= t_fill * 2.0):        # amount of "ink" must be similar
                 continue
-            best = max(best, _line_score(mask, box, tmpl))
-    return best
+            sc, wh = _line_score(mask, box, tmpl)
+            if sc > best:
+                best, where = sc, wh
+    return best, where
 
 
 class BagFullWatcher:
-    """Checks the main screen for the "Bag full!" message every BAG_FULL_INTERVAL seconds."""
+    """
+    Looks for the "Bag full!" message ONLY right after a cast, because that is when the game shows it
+    (you try to cast, but can't). Other floating texts, like the "you caught a ..." message after a
+    catch, appear BEFORE the next cast, so anything already on screen before the cast is ignored.
+    """
 
     def __init__(self, sct):
         self.sct = sct
-        self.last = 0.0
-        self.hits = 0
+        self.reset()
 
     def reset(self):
         self.last = 0.0
         self.hits = 0
+        self.before = 0.0     # score just before the cast click
+        self.peak = 0.0       # highest score seen after the cast
+        self.score = 0.0      # latest score
+        self.where = None     # position of the last match
+
+    def _score_now(self):
+        img = np.ascontiguousarray(np.asarray(self.sct.grab(self.sct.monitors[1]))[:, :, :3])
+        return bag_full_score(img)
+
+    def before_cast(self):
+        """Call right before clicking to cast."""
+        self.reset()
+        if BAG_FULL_CHECK:
+            self.before, _ = self._score_now()
 
     def seen(self):
-        """True once the message was found in 2 checks in a row."""
+        """
+        True once the message NEWLY appeared after the cast, and was found
+        2 checks in a row at the SAME place (floating texts like the caught-fish text move, so they fail).
+        """
         if not BAG_FULL_CHECK or time.time() - self.last < BAG_FULL_INTERVAL:
             return False
         self.last = time.time()
-        img = np.ascontiguousarray(np.asarray(self.sct.grab(self.sct.monitors[1]))[:, :, :3])
-        self.hits = self.hits + 1 if bag_full_score(img) >= BAG_FULL_MATCH else 0
+        self.score, where = self._score_now()
+        self.peak = max(self.peak, self.score)
+        is_new = self.before < BAG_FULL_MATCH          # it was NOT already on screen before the cast
+        if self.score >= BAG_FULL_MATCH and is_new and where is not None:
+            if self.hits and self.where is not None:
+                dx, dy = abs(where[0] - self.where[0]), abs(where[1] - self.where[1])
+                still = max(dx, dy) <= max(2.0, BAG_FULL_MAX_MOVE * where[2])
+                self.hits = self.hits + 1 if still else 1
+            else:
+                self.hits = 1
+            self.where = where
+        else:
+            self.hits = 0
+            self.where = None
         return self.hits >= 2
 
 
@@ -701,7 +815,7 @@ def fishing_loop():
             fishing_started.clear()
             if DEBUG:
                 print()
-            log(t("bag_full_seen"))
+            log(t("bag_full_seen") + f"  ({bag.score:.2f} / {BAG_FULL_MATCH:.2f})")
             log(t("bag_full_seen_2"))
             notify_bag_full(t("popup_body_seen"))
             bag.reset()
@@ -743,12 +857,16 @@ def fishing_loop():
                 bag.reset()
 
             # 1. Cast
+            bag.before_cast()
             log(t("cast"))
             if not safe_click():
                 continue
             # If the bag is full, the game shows "Bag full!" right after trying to cast
             if not wait_watching_bag(SETTLE_AFTER_CAST):
                 continue
+            if DEBUG and BAG_FULL_CHECK:
+                log(t("bag_check_debug", before=f"{bag.before:.2f}", peak=f"{bag.peak:.2f}",
+                      need=f"{BAG_FULL_MATCH:.2f}"))
 
             # 2. Record the usual yellow pixel count, then wait for "!!"
             if not vrchat_active():
@@ -765,9 +883,6 @@ def fishing_loop():
             while running.is_set() and not quitting.is_set():
                 if not vrchat_active():
                     stop_because_unfocused()
-                    break
-                if bag.seen():
-                    pause_bag_full()
                     break
                 bars, px = find_new_bars(yellow_mask(sct, reg), base_grown)
                 if DEBUG:
@@ -798,7 +913,7 @@ def fishing_loop():
                 log(t("stored"))
                 caught += 1
                 log(t("caught", count=caught))
-                if not wait_watching_bag(DELAY_AFTER_STORE):
+                if not wait(DELAY_AFTER_STORE):
                     continue
             else:
                 no_bite_streak += 1

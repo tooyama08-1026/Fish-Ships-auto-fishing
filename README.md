@@ -14,7 +14,7 @@ Cast → wait for !! → left click to reel in → left click to store in bag �
 
 **No need to set a detection area**: you can turn your head, change your fishing spot, or go sell fish and turn in quests, then come back and just press F9.
 
-Detection checks both **color** and **shape**: only newly appeared "two tall, narrow, solid yellow bars" count as a bite. Water ripples, yellow signs that were already on screen, players in yellow clothes walking by, and yellow text will not trigger it.
+Detection checks **color**, **brightness** and **shape**: only a newly appeared, very bright "two yellow bars of the same height, side by side, with dots below" (the shape of `!!`) counts as a bite. Water ripples, the yellow fishing rod and its sparkles, coin numbers, yellow signs already on screen, and players in yellow clothes will not trigger it.
 
 ## ⚠️ Before you start (must read)
 
@@ -101,8 +101,8 @@ Open `vrc_auto_fishing.py` in Notepad and edit the settings section at the top:
 | Setting | Description |
 |---------|-------------|
 | `LANGUAGE` | Message language: `"auto"` follows your Windows display language; or set `"zh"`, `"en"` or `"ja"` |
-| `MIN_BARS` | How many yellow bars must appear to count as a bite (`!!` = 2). If `!!` appears but nothing happens, try 1 |
-| `SEARCH_AREA` | Where to look for `!!` in auto detection (fractions of the screen: left, top, right, bottom) |
+| `MIN_BARS` | `2` = needs a full `!!` (two bars of the same height, side by side, with dots below); `1` = a single `!` is enough. If `!!` appears but nothing happens, try 1 |
+| `SEARCH_AREA` | Where to look for `!!` in auto detection (fractions of the screen: left, top, right, bottom). The bottom 15% is skipped by default because the coins and level numbers are there |
 | `MIN_BAR_PIXELS` | Minimum pixels for one bar. Lower it if the bobber is very far away and `!!` looks tiny |
 | `DELAY_AFTER_HOOK` | Seconds to wait after reeling in before clicking "store in bag". Increase it if the catch animation is long |
 | `DELAY_AFTER_STORE` | Seconds to wait after storing the fish before casting again |
@@ -110,12 +110,13 @@ Open `vrc_auto_fishing.py` in Notepad and edit the settings section at the top:
 | `NO_BITE_STOP_COUNT` | Pause after this many no-bite rounds in a row (bag may be full). Set to `0` to turn this off |
 | `BAG_FULL_CHECK` | Detect the "bag full" message (English / Chinese / Japanese). On by default (`True`) |
 | `BAG_FULL_MATCH` | How similar the text must be to count as the "bag full" message (0-1). Raise it if it pauses when the bag isn't full; lower it if it doesn't pause when it is |
+| `BAG_FULL_MAX_MOVE` | The "bag full" message must stay still to count (moves less than 0.3 x text height between checks). Floating texts, like the caught-fish info, move and are ignored |
 | `NOTIFY_POPUP` | Show a message box on top of all windows when the bag is full |
 | `SOUND_EFFECTS` / `SOUND_VOLUME` | Play sound effects / their volume (0.0-1.0) |
-| `YELLOW_LOWER` / `YELLOW_UPPER` | Color range of the exclamation mark (HSV). Usually no need to change; only adjust if a game update changes the color |
+| `YELLOW_LOWER` / `YELLOW_UPPER` | Color range of the exclamation mark (HSV). `!!` is very bright, so the minimum brightness (3rd number) is 230 to ignore the darker yellow rod and sparkles. Usually no need to change |
 | `FOCUS_GUARD` | Pause automatically when VRChat is not in the foreground. On by default (`True`) |
 
-While running, the black window shows "yellow bars X/2" in real time. Normally it is 0; when `!!` appears it becomes 2.
+While running, the black window shows "! found X/2" in real time. Normally it is 0; when `!!` appears it becomes 2.
 
 ## Troubleshooting
 
