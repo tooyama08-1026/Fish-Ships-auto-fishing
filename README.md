@@ -2,7 +2,9 @@
 
 # Fish&Ships Auto Fishing Script
 
-An auto fishing tool for Fish&Ships fishing worlds (**Desktop mode / Windows**).
+An auto fishing tool made only for the VRChat world "Fish&Ships" (**Desktop mode / Windows**).
+
+> ⚠️ **Please read the "Disclaimer" at the end before using it.** This is an unofficial tool. Using it may violate the VRChat Terms of Service and put your account at risk. Use at your own risk.
 
 The script automatically searches a large area in the middle of the screen for the **yellow `!!` exclamation mark** that appears when a fish bites, then clicks the left mouse button for you:
 
@@ -80,7 +82,7 @@ pip install -r requirements.txt
 1. **Double-click `run.bat`** to start the script. A black window will open. Keep it open while you use the script.
    - The first time, if you see "Windows protected your PC", click **More info → Run anyway**.
    - You can also run `python vrc_auto_fishing.py` in cmd.
-2. Open VRChat (Desktop mode), go to the fishing world, and **summon the rod so it is in your hand**.
+2. Open VRChat (Desktop mode), go to the Fish&Ships world, and **summon the rod so it is in your hand**.
 3. Make sure the rod is **in your hand, reeled in and ready to cast**, then press **F9** to start.
 
 | Hotkey | Action |
@@ -110,7 +112,7 @@ Open `vrc_auto_fishing.py` in Notepad and edit the settings section at the top:
 | `BAG_FULL_MATCH` | How similar the text must be to count as the "bag full" message (0-1). Raise it if it pauses when the bag isn't full; lower it if it doesn't pause when it is |
 | `NOTIFY_POPUP` | Show a message box on top of all windows when the bag is full |
 | `SOUND_EFFECTS` / `SOUND_VOLUME` | Play sound effects / their volume (0.0-1.0) |
-| `YELLOW_LOWER` / `YELLOW_UPPER` | Color range of the exclamation mark (HSV). Only change these if another world uses a different color |
+| `YELLOW_LOWER` / `YELLOW_UPPER` | Color range of the exclamation mark (HSV). Usually no need to change; only adjust if a game update changes the color |
 | `FOCUS_GUARD` | Pause automatically when VRChat is not in the foreground. On by default (`True`) |
 
 While running, the black window shows "yellow bars X/2" in real time. Normally it is 0; when `!!` appears it becomes 2.
@@ -122,6 +124,16 @@ While running, the black window shows "yellow bars X/2" in real time. Normally i
 - **It reels in without a bite**: Something else on screen may look like yellow bars. Press F8 and select an area around the bobber only.
 - **Desktop mode only.** It does not work in VR mode.
 
-## Note
+## ⚠️ Disclaimer
 
-Some fishing worlds have leaderboards or do not allow AFK or automated fishing. Check the rules of the world before using this script. Use it at your own risk.
+- This is an **unofficial** tool made by an individual. It is **not affiliated with, endorsed by, or connected to** VRChat Inc. or the creators of the Fish&Ships world.
+- Section 13.2 of the [VRChat Terms of Service](https://hello.vrchat.com/legal) prohibits using the Platform in a manner inconsistent with individual human usage, and accessing it through automated means such as software tools that VRChat did not provide. **Using this script may violate the VRChat Terms of Service** and could lead to warnings, restrictions or a ban on your account.
+- Check the rules of the Fish&Ships world before using it, for example whether AFK or automated fishing is allowed.
+- This script is provided "as is", **without any warranty** that it works correctly or is free of errors.
+- **You use this script entirely at your own risk.** The author is not responsible for any consequences, including account penalties or any other loss.
+
+By downloading or using this script, you confirm that you understand and accept the above.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
