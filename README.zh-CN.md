@@ -1,4 +1,4 @@
-[English](README.md) | **中文** | [日本語](README.ja.md)
+[English](README.md) | **简体中文** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
 # Fish&Ships自动钓鱼脚本
 
@@ -43,7 +43,7 @@ VRChat「Fish&Ships」世界专用的自动钓鱼小工具（**桌面模式 / Wi
 
 这个游戏里背包满了就不能再甩钩，画面上会出现背包满了的提示。游戏的中文、英文、日文版本都能识别：
 
-- 中文：**背包满了！卖给 Libby 才能继续钓鱼。**
+- 简体中文：**背包满了！卖给 Libby 才能继续钓鱼。**
 - 英文：**Bag full! Sell to Libby to keep fishing.**
 - 日文：**バッグがいっぱい！Libbyに売ってから釣りを続けよう。**
 
@@ -81,7 +81,7 @@ pip install -r requirements.txt
 
 1. **双击 `run.bat`** 启动脚本，会弹出一个黑窗口，使用期间不要关闭它。
    - 第一次双击时，如果弹出「Windows 已保护你的电脑」，点「更多信息」→「仍要运行」。
-   - 也可以在 cmd 里运行 `python vrc_auto_fishing.py`。
+   - 也可以在 cmd 里运行 `python FishShips_auto_fishing.py`。
 2. 打开 VRChat（桌面模式），进入 Fish&Ships 世界，**召唤鱼竿并拿在手上**。
 3. 确认鱼竿**握在手上、处于收竿等待甩钩的状态**，然后按 **F9** 开始。
 
@@ -96,7 +96,7 @@ pip install -r requirements.txt
 
 ## 参数调整
 
-用记事本打开 `vrc_auto_fishing.py`，修改开头「可调参数」部分：
+用记事本打开 `FishShips_auto_fishing.py`，修改开头「可调参数」部分：
 
 | 参数 | 说明 |
 |------|------|

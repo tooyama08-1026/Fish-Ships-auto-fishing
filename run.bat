@@ -1,5 +1,5 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-python vrc_auto_fishing.py
+python FishShips_auto_fishing.py
 pause

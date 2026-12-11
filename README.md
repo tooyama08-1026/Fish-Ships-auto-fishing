@@ -1,4 +1,4 @@
-**English** | [中文](README.zh-CN.md) | [日本語](README.ja.md)
+**English** | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
 # Fish&Ships Auto Fishing Script
 
@@ -44,7 +44,7 @@ Then press **F9** to restart.
 In this game, you can't cast once your bag is full, and a "bag full" message appears on screen. The English, Chinese and Japanese versions of the game are all supported:
 
 - English: **Bag full! Sell to Libby to keep fishing.**
-- Chinese: **背包满了！卖给 Libby 才能继续钓鱼。**
+- Chinese (Simplified): **背包满了！卖给 Libby 才能继续钓鱼。**
 - Japanese: **バッグがいっぱい！Libbyに売ってから釣りを続けよう。**
 
 - The script keeps watching for this message and **pauses automatically as soon as it appears**, without clicking.
@@ -81,7 +81,7 @@ pip install -r requirements.txt
 
 1. **Double-click `run.bat`** to start the script. A black window will open. Keep it open while you use the script.
    - The first time, if you see "Windows protected your PC", click **More info → Run anyway**.
-   - You can also run `python vrc_auto_fishing.py` in cmd.
+   - You can also run `python FishShips_auto_fishing.py` in cmd.
 2. Open VRChat (Desktop mode), go to the Fish&Ships world, and **summon the rod so it is in your hand**.
 3. Make sure the rod is **in your hand, reeled in and ready to cast**, then press **F9** to start.
 
@@ -96,7 +96,7 @@ Normally you only need F9 and F10. After selecting an area with F8, the area is 
 
 ## Settings
 
-Open `vrc_auto_fishing.py` in Notepad and edit the settings section at the top:
+Open `FishShips_auto_fishing.py` in Notepad and edit the settings section at the top:
 
 | Setting | Description |
 |---------|-------------|
