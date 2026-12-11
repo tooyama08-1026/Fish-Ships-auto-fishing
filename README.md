@@ -71,11 +71,7 @@ If it's too loud, lower `SOUND_VOLUME`. To turn the sounds off, set `SOUND_EFFEC
 
 1. Install [Python 3](https://www.python.org/downloads/). During installation, check **Add python.exe to PATH**.
 2. Download this repository: click the green **Code → Download ZIP** button at the top of the page, then unzip it.
-3. In the unzipped folder, type `cmd` in the address bar and press Enter. Then install the dependencies:
-
-```
-pip install -r requirements.txt
-```
+3. The first time you double-click `run.bat`, it checks and installs the required libraries automatically (internet connection needed). You don't need to install them by hand.
 
 ## Usage
 
@@ -123,6 +119,7 @@ While running, the black window shows "! found X/2" in real time. Normally it is
 - **Clicks do nothing in the game**: Make sure you are holding the rod and VRChat is the front window. If it still does not work, open cmd as administrator and run the script from there.
 - **`!!` appears but nothing happens**: Make sure `!!` is near the middle of the screen and not covered. If it still does not work, try setting `MIN_BARS` to 1. If you used F8 to select a custom area, press F7 to go back to auto detection.
 - **It reels in without a bite**: Something else on screen may look like yellow bars. Press F8 and select an area around the bobber only.
+- **Double-clicking `run.bat` only shows "Press any key to continue", or says Python was not found**: Python is not installed, or "Add python.exe to PATH" was not checked during installation. Install Python again as in step 1 of Installation.
 - **Desktop mode only.** It does not work in VR mode.
 
 ## ⚠️ Disclaimer

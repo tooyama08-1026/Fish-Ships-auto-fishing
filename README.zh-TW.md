@@ -71,11 +71,7 @@ VRChat「Fish&Ships」世界專用的自動釣魚小工具（**桌面模式 / Wi
 
 1. 安裝 [Python 3](https://www.python.org/downloads/)。安裝時勾選 **Add python.exe to PATH**。
 2. 下載本儲存庫：點擊頁面上方綠色的 **Code → Download ZIP**，然後解壓縮。
-3. 在解壓縮後的資料夾位址列輸入 `cmd` 並按 Enter，安裝相依套件：
-
-```
-pip install -r requirements.txt
-```
+3. 第一次雙擊 `run.bat` 時，會自動檢查並安裝需要的套件（需要連網），不用手動安裝。
 
 ## 使用
 
@@ -123,6 +119,7 @@ pip install -r requirements.txt
 - **點擊在遊戲裡沒反應**：確認魚竿拿在手上、VRChat 視窗在最前面。如果還不行，用系統管理員權限開啟 cmd 再執行。
 - **`!!` 出現了但沒反應**：確認 `!!` 在畫面中間附近、沒有被擋住。還不行的話，把 `MIN_BARS` 改成 1 試試。用過 F8 手動框選的話，按 F7 恢復自動偵測。
 - **沒上鉤卻收竿了**：可能畫面裡有別的黃色豎條狀的東西。可以按 F8 手動框選一個只包含浮漂附近的範圍。
+- **雙擊 `run.bat` 後只顯示「Press any key to continue」，或提示找不到 Python**：表示沒有安裝 Python，或安裝時沒有勾選「Add python.exe to PATH」。依照「安裝」第 1 步重新安裝 Python 即可。
 - **只支援桌面模式**，VR 模式下無法使用。
 
 ## ⚠️ 免責宣告
