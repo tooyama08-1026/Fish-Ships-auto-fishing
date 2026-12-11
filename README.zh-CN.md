@@ -69,7 +69,7 @@ VRChat「Fish&Ships」世界专用的自动钓鱼小工具（**桌面模式 / Wi
 
 ## 安装
 
-1. 安装 [Python 3](https://www.python.org/downloads/)。安装时勾选 **Add python.exe to PATH**。
+1. 安装 [Python 3](https://www.python.org/downloads/)。安装时勾选 **Add python.exe to PATH**。（没装 Python 也没关系：双击 `run.bat` 时，会询问是否自动安装 Python 3.14。）
 2. 下载本仓库：点击页面上方绿色的 **Code → Download ZIP**，然后解压。
 3. 第一次双击 `run.bat` 时，会自动检查并安装需要的库（需要联网），不用手动安装。
 
@@ -119,7 +119,7 @@ VRChat「Fish&Ships」世界专用的自动钓鱼小工具（**桌面模式 / Wi
 - **点击在游戏里没反应**：确认鱼竿拿在手上、VRChat 窗口在最前面。如果还不行，用管理员权限打开 cmd 再运行。
 - **`!!` 出现了但没反应**：确认 `!!` 在画面中间附近、没有被挡住。还不行的话，把 `MIN_BARS` 改成 1 试试。用过 F8 手动框选的话，按 F7 恢复自动检测。
 - **没上钩却收竿了**：可能画面里有别的黄色竖条状的东西。可以按 F8 手动框选一个只包含浮漂附近的范围。
-- **双击 `run.bat` 后只显示「Press any key to continue」，或提示找不到 Python**：说明没装 Python，或者安装时没勾选「Add python.exe to PATH」。按「安装」第 1 步重新安装 Python 即可。
+- **`run.bat` 提示找不到 Python**：按 Y，让它自动安装 Python 3.14。如果自动安装不成功，就按「安装」第 1 步手动安装，并勾选「Add python.exe to PATH」。
 - **只支持桌面模式**，VR 模式下无法使用。
 
 ## ⚠️ 免责声明
